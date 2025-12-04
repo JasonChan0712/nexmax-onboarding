@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexmax Onboarding V1 — High-Level Blueprint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #0a0118 0%, #1a0b2e 25%, #2d1b69 50%, #4a148c 75%, #6b21a8 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(168, 85, 247, 0.03) 2px, rgba(168, 85, 247, 0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(168, 85, 247, 0.03) 2px, rgba(168, 85, 247, 0.03) 4px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(168, 85, 247, 0.4), 0 0 10px rgba(168, 85, 247, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 10px rgba(168, 85, 247, 0.6), 0 0 20px rgba(168, 85, 247, 0.4);
+            }
+        }
+
+        @keyframes neonPulse {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(168, 85, 247, 0.5), 
+                            0 0 10px rgba(168, 85, 247, 0.4),
+                            0 0 15px rgba(168, 85, 247, 0.3),
+                            inset 0 0 10px rgba(168, 85, 247, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 10px rgba(168, 85, 247, 0.8), 
+                            0 0 20px rgba(168, 85, 247, 0.6),
+                            0 0 30px rgba(168, 85, 247, 0.4),
+                            inset 0 0 15px rgba(168, 85, 247, 0.3);
+            }
+        }
+
+        @keyframes scanline {
+            0% {
+                transform: translateY(-100%);
+            }
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes borderGlow {
+            0%, 100% {
+                border-color: rgba(168, 85, 247, 0.5);
+            }
+            50% {
+                border-color: rgba(192, 132, 252, 1);
+            }
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(10, 1, 24, 0.85);
+            backdrop-filter: blur(20px);
+            color: #fff;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(168, 85, 247, 0.3), 
+                        0 0 15px rgba(168, 85, 247, 0.2);
+            border-bottom: 2px solid rgba(168, 85, 247, 0.5);
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-right: 2rem;
+            background: linear-gradient(135deg, #a855f7, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #e0e7ff;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            padding: 1px;
+            background: linear-gradient(45deg, #a855f7, #c084fc);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        nav a:hover {
+            color: #c084fc;
+            background: rgba(168, 85, 247, 0.15);
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+
+        nav a:hover::before {
+            opacity: 1;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(10, 1, 24, 0.9) 0%, rgba(26, 11, 46, 0.9) 50%, rgba(45, 27, 105, 0.9) 100%);
+            backdrop-filter: blur(20px);
+            color: #fff;
+            padding: 5rem 0;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid rgba(168, 85, 247, 0.6);
+            box-shadow: 0 10px 50px rgba(168, 85, 247, 0.3), 
+                        inset 0 0 100px rgba(168, 85, 247, 0.1);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.05) 50%, transparent 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(168, 85, 247, 0.03) 50px, rgba(168, 85, 247, 0.03) 51px),
+                repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(168, 85, 247, 0.03) 50px, rgba(168, 85, 247, 0.03) 51px);
+            opacity: 0.5;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.2), transparent);
+            animation: scanline 8s linear infinite;
+            opacity: 0.3;
+        }
+
+        .hero .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-description {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-summary {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2));
+            border-left: 5px solid #a855f7;
+            padding: 1.5rem 2rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        /* Journey Path Visualization */
+        .journey-path {
+            background: linear-gradient(135deg, rgba(26, 11, 46, 0.4) 0%, rgba(45, 27, 105, 0.4) 100%);
+            backdrop-filter: blur(20px);
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            margin: 3rem auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4),
+                        0 0 60px rgba(168, 85, 247, 0.3),
+                        inset 0 0 30px rgba(168, 85, 247, 0.1);
+            border: 2px solid rgba(168, 85, 247, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .journey-path::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(168, 85, 247, 0.2), transparent 30%);
+            animation: float 15s linear infinite;
+        }
+
+        .journey-path::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: linear-gradient(135deg, rgba(26, 11, 46, 0.6) 0%, rgba(45, 27, 105, 0.6) 100%);
+            border-radius: 23px;
+            z-index: -1;
+        }
+
+        .path-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .path-node {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            position: relative;
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        .path-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #a855f7, #8b5cf6, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.5),
+                        0 0 40px rgba(168, 85, 247, 0.4),
+                        inset 0 0 20px rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .path-icon::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, #a855f7, transparent, #c084fc, transparent, #a855f7);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .path-node:hover .path-icon {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 15px 50px rgba(168, 85, 247, 0.7),
+                        0 0 60px rgba(168, 85, 247, 0.6),
+                        inset 0 0 30px rgba(255, 255, 255, 0.3);
+            animation: neonPulse 1.5s infinite;
+        }
+
+        .path-node:hover .path-icon::before {
+            opacity: 1;
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .path-arrow {
+            font-size: 2rem;
+            color: #a855f7;
+            flex: 0;
+        }
+
+        .path-label {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .path-sublabel {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Section */
+        section {
+            margin-bottom: 4rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid #a855f7;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.5),
+                         0 0 40px rgba(168, 85, 247, 0.3);
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #c084fc, #8b5cf6, #a855f7);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.6),
+                        0 0 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(90deg, #fff, transparent);
+            animation: scanline 3s ease-in-out infinite;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(26, 11, 46, 0.6) 0%, rgba(45, 27, 105, 0.6) 100%);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3),
+                        0 0 30px rgba(168, 85, 247, 0.2),
+                        inset 0 0 20px rgba(168, 85, 247, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #c084fc;
+            box-shadow: 0 20px 50px rgba(168, 85, 247, 0.5),
+                        0 0 50px rgba(168, 85, 247, 0.4),
+                        inset 0 0 30px rgba(168, 85, 247, 0.2);
+            animation: neonPulse 2s ease-in-out infinite;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #e0e7ff;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3),
+                        0 0 0 1px rgba(168, 85, 247, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                        rgba(168, 85, 247, 0.8), 
+                        rgba(139, 92, 246, 1), 
+                        rgba(124, 58, 237, 0.8));
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.6),
+                        inset 0 0 10px rgba(255, 255, 255, 0.3);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 60px rgba(168, 85, 247, 0.4),
+                        0 0 30px rgba(168, 85, 247, 0.3),
+                        inset 0 0 20px rgba(168, 85, 247, 0.1);
+            border-color: #a855f7;
+        }
+
+        .card:hover::after {
+            opacity: 1;
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            color: #1a202c;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #a855f7, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .card h4 {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            padding-left: 1rem;
+            border-left: 4px solid #a855f7;
+        }
+
+        .card p {
+            margin-bottom: 1rem;
+            color: #4a5568;
+            line-height: 1.8;
+        }
+
+        .card ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card li {
+            margin-bottom: 1rem;
+            color: #4a5568;
+            line-height: 1.8;
+            position: relative;
+            padding-left: 0.5rem;
+        }
+
+        .card li::marker {
+            color: #a855f7;
+        }
+
+        .card li strong {
+            color: #2d3748;
+            font-weight: 700;
+        }
+
+        /* Phase Cards */
+        .phase-card.phase-0 .card-icon {
+            background: linear-gradient(135deg, #8b5cf6, #8b5cf6);
+        }
+
+        .phase-card.phase-0::before {
+            background: linear-gradient(180deg, 
+                        rgba(139, 92, 246, 0.8), 
+                        rgba(139, 92, 246, 1), 
+                        rgba(139, 92, 246, 0.8));
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.6),
+                        inset 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .phase-card.phase-1 .card-icon {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+        }
+
+        .phase-card.phase-1::before {
+            background: linear-gradient(180deg, 
+                        rgba(168, 85, 247, 0.8), 
+                        rgba(124, 58, 237, 1), 
+                        rgba(124, 58, 237, 0.8));
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.6),
+                        inset 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .phase-card.phase-2 .card-icon {
+            background: linear-gradient(135deg, #9333ea, #7c3aed);
+        }
+
+        .phase-card.phase-2::before {
+            background: linear-gradient(180deg, 
+                        rgba(147, 51, 234, 0.8), 
+                        rgba(124, 58, 237, 1), 
+                        rgba(124, 58, 237, 0.8));
+            box-shadow: 0 0 15px rgba(147, 51, 234, 0.6),
+                        inset 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Overview Cards Grid */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .overview-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3),
+                        0 0 20px rgba(168, 85, 247, 0.2);
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #a855f7, #c084fc, #8b5cf6);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+        }
+
+        .overview-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-8px);
+            border-color: #a855f7;
+            box-shadow: 0 20px 50px rgba(168, 85, 247, 0.4),
+                        0 0 40px rgba(168, 85, 247, 0.3),
+                        inset 0 0 20px rgba(168, 85, 247, 0.05);
+        }
+
+        .overview-card:hover::after {
+            opacity: 1;
+        }
+
+        .overview-card h4 {
+            font-size: 1.4rem;
+            color: #1a202c;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Gate System */
+        .gate-system {
+            display: flex;
+            justify-content: space-around;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .gate {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid #a855f7;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2),
+                        0 0 20px rgba(168, 85, 247, 0.2),
+                        inset 0 0 15px rgba(168, 85, 247, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gate::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #a855f7, #c084fc, #a855f7);
+            border-radius: 15px;
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: -1;
+        }
+
+        .gate:hover {
+            transform: scale(1.05) translateY(-5px);
+            border-color: #c084fc;
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.4),
+                        0 0 40px rgba(168, 85, 247, 0.3),
+                        inset 0 0 20px rgba(168, 85, 247, 0.15);
+            animation: neonPulse 2s ease-in-out infinite;
+        }
+
+        .gate:hover::before {
+            opacity: 0.3;
+        }
+
+        .gate-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #c084fc;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
+            letter-spacing: 0.5px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .gate-label {
+            color: #f3f4f6;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Key Takeaways */
+        .takeaways {
+            background: linear-gradient(135deg, rgba(15, 32, 39, 0.95) 0%, rgba(32, 58, 67, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 4rem 0;
+            margin-top: 4rem;
+            border-top: 3px solid #a855f7;
+            border-bottom: 3px solid #a855f7;
+            position: relative;
+        }
+
+        .takeaways .section-title {
+            color: #fff;
+            border-bottom-color: #a855f7;
+        }
+
+        .takeaways-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .takeaways-list li {
+            background: rgba(168, 85, 247, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            border-left: 5px solid #a855f7;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .takeaways-list li:hover {
+            transform: translateX(10px);
+            background: rgba(168, 85, 247, 0.2);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.3);
+        }
+
+        .takeaways-list li::before {
+            content: "🎯";
+            margin-right: 1rem;
+            font-size: 1.3rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav .container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav h1 {
+                margin-bottom: 1rem;
+                font-size: 1.3rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 0.75rem;
+                width: 100%;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .hero-description {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .path-container {
+                flex-direction: column;
+            }
+
+            .path-arrow {
+                transform: rotate(90deg);
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(15, 32, 39, 0.95);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            text-align: center;
+            padding: 2.5rem 0;
+            margin-top: 4rem;
+            border-top: 2px solid rgba(168, 85, 247, 0.3);
+        }
+
+        footer p {
+            opacity: 0.8;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <h1>Nexmax Onboarding V1</h1>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#chapter1">战略定位</a></li>
+                <li><a href="#chapter2">成年人思维</a></li>
+                <li><a href="#chapter3">七大核心机制</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="container">
+            <h2>🎮 Nexmax Onboarding V1</h2>
+            <p class="hero-description">
+                Onboarding V1 的核心目的非常明确：不是训练新人的业务能力，而是筛选出真正能长期留下、稳定负责、愿意成长的"成年人型人才"。这是一套严格、科学、可复制的人才入口机制。
+            </p>
+            <div class="hero-summary">
+                ⚡ 过滤错误的人，让正确的人留下 → 🎯 心态筛选 → 🏆 行为验证 → ✨ 人才密度提升
+            </div>
+        </div>
+    </div>
+
+    <!-- Journey Path Visualization -->
+    <div class="container">
+        <div class="journey-path">
+            <div class="path-container">
+                <div class="path-node">
+                    <div class="path-icon">🎯</div>
+                    <div class="path-label">战略定位</div>
+                    <div class="path-sublabel">人才入口机制</div>
+                </div>
+                <div class="path-arrow">→</div>
+                <div class="path-node">
+                    <div class="path-icon">🧠</div>
+                    <div class="path-label">成年人思维</div>
+                    <div class="path-sublabel">底层逻辑</div>
+                </div>
+                <div class="path-arrow">→</div>
+                <div class="path-node">
+                    <div class="path-icon">⚙️</div>
+                    <div class="path-label">七大机制</div>
+                    <div class="path-sublabel">执行系统</div>
+                </div>
+                <div class="path-arrow">→</div>
+                <div class="path-node">
+                    <div class="path-icon">✨</div>
+                    <div class="path-label">人才密度</div>
+                    <div class="path-sublabel">质量提升</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Section -->
+    <section id="overview">
+        <div class="container">
+            <h2 class="section-title">📊 Overview / 核心概览</h2>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">天连续观察</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">7</div>
+                    <div class="stat-label">大核心机制</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">40%</div>
+                    <div class="stat-label">目标淘汰率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">成年人标准</div>
+                </div>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <h4>🎯 为什么需要 Onboarding V1？</h4>
+                    <ul>
+                        <li><strong>赌场行业 + WFH 模式</strong> 对"人"的要求极高</li>
+                        <li>心态不成熟的人会快速崩坏，不稳定的人会严重拖累团队</li>
+                        <li>不负责任的人会消耗主管大量管理成本</li>
+                        <li>需要被盯着的人永远培养不起来</li>
+                    </ul>
+                </div>
+
+                <div class="overview-card">
+                    <h4>🗺️ 核心目标</h4>
+                    <ul>
+                        <li><strong>过滤错误的人</strong>，让正确的人留下</li>
+                        <li><strong>提升人才密度</strong>，而不只是人数</li>
+                        <li><strong>降低管理成本</strong>，减少培训浪费</li>
+                        <li><strong>建立可复制系统</strong>，标准化筛选流程</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 1: Strategic Positioning -->
+    <section id="chapter1">
+        <div class="container">
+            <h2 class="section-title">🎯 第一章：战略定位（Strategic Positioning）</h2>
+            
+            <div class="card phase-card phase-0">
+                <h3>
+                    <div class="card-icon">1</div>
+                    Onboarding V1 的核心定位
+                </h3>
+                
+                <p style="font-size: 1.15rem; line-height: 1.9; margin-bottom: 2rem; color: #1a202c; font-weight: 500;">
+                    Onboarding V1 的核心目的非常明确：<strong>不是训练新人的业务能力，而是筛选出真正能长期留下、稳定负责、愿意成长的"成年人型人才"</strong>。
+                </p>
+
+                <h4>🎲 赌场行业 + WFH 模式的挑战</h4>
+                <ul>
+                    <li><strong>心态不成熟的人</strong>会快速崩坏</li>
+                    <li><strong>不稳定的人</strong>会严重拖累团队</li>
+                    <li><strong>不负责任的人</strong>会消耗主管大量管理成本</li>
+                    <li><strong>抗压能力弱的人</strong>会在关键时间点消失</li>
+                    <li><strong>需要被盯着的人</strong>永远培养不起来</li>
+                </ul>
+
+                <h4>⚡ 因此，Onboarding V1 必须成为</h4>
+                <div style="background: rgba(168, 85, 247, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 5px solid #a855f7; margin: 1.5rem 0;">
+                    <p style="font-size: 1.2rem; font-weight: 600; margin: 0; color: #1a202c;">
+                        一套<strong>严格、科学、可复制的"人才入口机制"</strong>
+                    </p>
+                </div>
+
+                <h4>💎 核心使命</h4>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: #2d3748; margin: 1rem 0 2rem 0;">
+                    它要做到的不是 <span style="text-decoration: line-through; opacity: 0.6;">"教会新人"</span>，<br>
+                    而是 <strong style="color: #a855f7; font-size: 1.15rem;">"过滤错误的人，让正确的人留下"</strong>。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 2: Adult Mindset -->
+    <section id="chapter2">
+        <div class="container">
+            <h2 class="section-title">🧠 第二章：成年人思维（Adult Mindset Operating System）</h2>
+            
+            <div class="card phase-card phase-1">
+                <h3>
+                    <div class="card-icon">🧠</div>
+                    Nexmax 人才入口的底层逻辑
+                </h3>
+                
+                <div style="background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(139, 92, 246, 0.15)); padding: 2rem; border-radius: 15px; margin-bottom: 2rem;">
+                    <h4 style="color: #a855f7; margin-top: 0;">✨ 什么是成年人思维？</h4>
+                    <p style="font-size: 1.15rem; line-height: 1.8; margin: 0; color: #1a202c;">
+                        就是一个人能为自己的行为负责，不需要别人一直提醒、监督、鞭策。
+                    </p>
+                </div>
+
+                <h4>🎯 成年人思维的四个核心标准</h4>
+                
+                <div class="overview-grid" style="margin: 2rem 0;">
+                    <div style="background: rgba(255, 255, 255, 0.6); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #a855f7;">
+                        <h5 style="font-size: 1.2rem; color: #a855f7; margin-bottom: 1rem;">1️⃣ 自我负责（Self-Responsibility）</h5>
+                        <p style="color: #2d3748; margin-bottom: 0.5rem;"><strong>表现：</strong>主动沟通、主动修正、主动查资料</p>
+                        <p style="color: #718096; margin: 0;"><strong>反例：</strong>"我不知道怎么办""没人教我""我忘记了"</p>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.6); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #8b5cf6;">
+                        <h5 style="font-size: 1.2rem; color: #8b5cf6; margin-bottom: 1rem;">2️⃣ 自我驱动（Self-Drive）</h5>
+                        <p style="color: #2d3748; margin-bottom: 0.5rem;"><strong>表现：</strong>不需要主管每天盯着，自己会完成任务并追求进步</p>
+                        <p style="color: #718096; margin: 0;"><strong>反例：</strong>需要每天提醒、需要推着走</p>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.6); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #7c3aed;">
+                        <h5 style="font-size: 1.2rem; color: #7c3aed; margin-bottom: 1rem;">3️⃣ 情绪稳定（Emotional Stability）</h5>
+                        <p style="color: #2d3748; margin-bottom: 0.5rem;"><strong>表现：</strong>遇到压力不会逃避、不崩溃、不消失</p>
+                        <p style="color: #718096; margin: 0;"><strong>反例：</strong>情绪化、玻璃心、今天热情明天冷淡</p>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.6); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #9333ea;">
+                        <h5 style="font-size: 1.2rem; color: #9333ea; margin-bottom: 1rem;">4️⃣ 面对问题而不是逃避（Confront Issues）</h5>
+                        <p style="color: #2d3748; margin-bottom: 0.5rem;"><strong>表现：</strong>成年人会解决问题；孩子会逃避问题</p>
+                        <p style="color: #718096; margin: 0;"><strong>反例：</strong>任务没做、报错不说、进度卡住不讲</p>
+                    </div>
+                </div>
+
+                <h4>⭐ 为什么 Nexmax 必须使用成年人模型？</h4>
+                <ul>
+                    <li><strong>① 赌场行业节奏极快，不能养小朋友</strong><br>
+                    新人如果不成熟，团队会出现：消失不交代、稳定度极差、情绪波动大、没人能依赖。这会直接导致业务损失。</li>
+                    
+                    <li><strong>② WFH 模式让所有"心态问题 ×10 放大"</strong><br>
+                    WFH 会把新人最大的弱点曝光：容易懒散、容易逃避、容易分心、容易找借口。只有"成年人型人才"能适应 WFH。</li>
+                    
+                    <li><strong>③ 不用成年人标准做筛选，公司会不断投入错误的人身上</strong><br>
+                    这会带来巨大隐性成本：培训浪费、主管时间被消耗、老成员士气下降、团队文化被破坏。<span style="color: #a855f7; font-weight: 600;">用错一个人 = 增加全团队的痛苦。</span></li>
+                    
+                    <li><strong>④ 成年人机制能确保留下来的人未来可被培养</strong><br>
+                    成年人 = 能合作、能沟通、能承担责任的人。这些人才未来才能被培养为 Senior、Mentor、Team Lead。</li>
+                </ul>
+
+                <div style="background: rgba(168, 85, 247, 0.2); padding: 1.5rem; border-radius: 12px; margin-top: 2rem; text-align: center;">
+                    <p style="font-size: 1.3rem; font-weight: 700; color: #1a202c; margin: 0;">
+                        ➡️ 成年人模型 = 人才密度的第一道大门
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 3: Seven Core Mechanisms -->
+    <section id="chapter3">
+        <div class="container">
+            <h2 class="section-title">⚙️ 第三章：七大核心机制（详细版本）</h2>
+            
+            <!-- Mechanism 1 -->
+            <div class="card phase-card phase-2">
+                <h3>
+                    <div class="card-icon">1</div>
+                    成年人心态模型（Adult Behavior Model）
+                </h3>
+                
+                <h4>📌 机制内容（更详细版）</h4>
+                <p>系统性定义 Nexmax 新人必须具备的 6 条底层行为标准：</p>
+                <ul>
+                    <li><strong>按时（稳定本质）：</strong>每天准时上线、任务准时提交</li>
+                    <li><strong>主动（避免被动执行）：</strong>主动问、不拖、不等、不躲避</li>
+                    <li><strong>响应（沟通基本规则）：</strong>导师、HR、主管信息必须第一时间确认</li>
+                    <li><strong>改错（成长本能）：</strong>导师指正后，必须立刻纠正</li>
+                    <li><strong>透明（WFH 生存能力）：</strong>进度卡住必须讲清楚</li>
+                    <li><strong>面对问题（成熟标志）：</strong>遇到压力不逃避</li>
+                </ul>
+
+                <h4>📌 为什么必须做？</h4>
+                <ul>
+                    <li><strong>因为心态比能力更影响未来表现</strong> — 能力可以训练，但不成熟的人永远训练不起来</li>
+                    <li><strong>这是赌场行业最重要的人才特质</strong> — 抗压 × 执行 × 稳定，没有稳定度，就无法成为业务人才</li>
+                    <li><strong>WFH 容易把"小问题变成大问题"</strong> — 传统公司可能撑得住，但 WFH 做不到</li>
+                </ul>
+
+                <div class="overview-grid" style="margin: 2rem 0;">
+                    <div style="background: rgba(220, 38, 38, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+                        <h5 style="color: #dc2626; margin-bottom: 0.5rem;">❌ 不做会怎样？</h5>
+                        <p style="margin: 0; color: #4a5568;">新人 2–3 周爆雷、主管每天做 babysitter、HR 要不断灭火、团队士气下降、老成员离职</p>
+                    </div>
+                    <div style="background: rgba(168, 85, 247, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #a855f7;">
+                        <h5 style="color: #a855f7; margin-bottom: 0.5rem;">✅ 做了能带来什么？</h5>
+                        <p style="margin: 0; color: #4a5568;">新人质量提升、团队只留下强心态的人、管理成本下降 50%、WFH 不再成为问题</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mechanism 2 -->
+            <div class="card phase-card phase-1">
+                <h3>
+                    <div class="card-icon">2</div>
+                    12 天连续观察机制（C Mode）
+                </h3>
+                
+                <h4>📌 内容（详细版）</h4>
+                <p>Day 1–Day 12 以"趋势表现"作为筛选依据，包括：</p>
+                <div class="gate-system">
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">执行是否持续</div>
+                    </div>
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">情绪是否波动</div>
+                    </div>
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">稳定度是否下降</div>
+                    </div>
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">是否越来越主动</div>
+                    </div>
+                </div>
+                <div class="gate-system">
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">错误是否减少</div>
+                    </div>
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">学习是否持续</div>
+                    </div>
+                    <div class="gate" style="min-width: 130px;">
+                        <div class="gate-label" style="font-size: 0.95rem; color: #1a202c;">是否有逃避行为</div>
+                    </div>
+                </div>
+
+                <h4>📌 为什么必须做？（深度逻辑版）</h4>
+                <ul>
+                    <li><strong>Nexmax 新人的真实状态在 Day 4–7 才会显现</strong><br>
+                    前三天没有参考价值，因为所有新人都会"装认真"。Day 1–Day 3 = 假象，Day 4–Day 12 = 本性。</li>
+                    
+                    <li><strong>不断观察的目的不是挑错，而是筛出趋势</strong><br>
+                    真正想留下的人会越来越好；不成熟的人会越来越烂。</li>
+                </ul>
+
+                <div class="overview-grid" style="margin: 2rem 0;">
+                    <div style="background: rgba(220, 38, 38, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+                        <h5 style="color: #dc2626; margin-bottom: 0.5rem;">❌ 不做会怎样？</h5>
+                        <p style="margin: 0; color: #4a5568;">我们会用错人、新人 Day 12 才爆发问题、主管试用期处理大量麻烦</p>
+                    </div>
+                    <div style="background: rgba(168, 85, 247, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #a855f7;">
+                        <h5 style="color: #a855f7; margin-bottom: 0.5rem;">✅ 做了能带来什么？</h5>
+                        <p style="margin: 0; color: #4a5568;">减少 70% 新人误判、形成长期可复制的判断系统、大幅减少试用期失败</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mechanism 3 -->
+            <div class="card phase-card phase-0">
+                <h3>
+                    <div class="card-icon">3</div>
+                    Daily Quest System（每日任务）
+                </h3>
+                
+                <h4>📌 内容</h4>
+                <p>新人每天会收到 3–5 个任务（Task + Quest）：</p>
+                <ul>
+                    <li><strong>行为任务：</strong>稳定度、沟通、主动性</li>
+                    <li><strong>业务任务：</strong>Maintain / Activation 基础</li>
+                    <li><strong>反思任务：</strong>复盘习惯培养</li>
+                    <li><strong>态度任务：</strong>责任感</li>
+                </ul>
+
+                <h4>📌 为什么必须做？（深度逻辑）</h4>
+                <ul>
+                    <li><strong>因为年轻世代没有任务，就不会动</strong> — Gamification（游戏化任务）是最符合他们的方式</li>
+                    <li><strong>每一天都有产出</strong> — 避免"今天认真、明天消失、后天累积问题"</li>
+                    <li><strong>任务能暴露真实性格：</strong>稳定的人每天都能完成、不成熟的人会开始拖、不负责任的人会给借口</li>
+                </ul>
+
+                <div class="overview-grid" style="margin: 2rem 0;">
+                    <div style="background: rgba(220, 38, 38, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+                        <h5 style="color: #dc2626; margin-bottom: 0.5rem;">❌ 不做会怎样？</h5>
+                        <p style="margin: 0; color: #4a5568;">新人 WFH 一整天不知道在干嘛、HR 完全无法判断、新人只会说"我有努力"但没有行为证据</p>
+                    </div>
+                    <div style="background: rgba(168, 85, 247, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #a855f7;">
+                        <h5 style="color: #a855f7; margin-bottom: 0.5rem;">✅ 做了能带来什么？</h5>
+                        <p style="margin: 0; color: #4a5568;">参与度提升、行为透明、每日趋势可量化、新人越来越主动</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mechanism 4 -->
+            <div class="card phase-card phase-1">
+                <h3>
+                    <div class="card-icon">4</div>
+                    Gate 机制（Day 3 / Day 7 / Day 12）
+                </h3>
+                
+                <h4>📌 内容</h4>
+                <p>三道关键审核点：</p>
+                
+                <div class="gate-system" style="margin: 2rem 0;">
+                    <div class="gate">
+                        <div class="gate-number">Gate 3</div>
+                        <div class="gate-label">是否能适应基本规则？</div>
+                    </div>
+                    <div class="gate">
+                        <div class="gate-number">Gate 7</div>
+                        <div class="gate-label">是否稳定？是否主动？</div>
+                    </div>
+                    <div class="gate">
+                        <div class="gate-number">Gate 12</div>
+                        <div class="gate-label">是否具备留下的心态？</div>
+                    </div>
+                </div>
+
+                <p>每个 Gate 必须做：</p>
+                <ul>
+                    <li>数据判断</li>
+                    <li>行为判断</li>
+                    <li>辅导纪录</li>
+                    <li>去留决定</li>
+                </ul>
+
+                <h4>📌 为什么必须做？</h4>
+                <ul>
+                    <li><strong>标准化比主管"凭感觉"更可靠</strong> — 不同主管判断不一样，Gate 机制能减少不公平与误判</li>
+                    <li><strong>新人会变，但趋势不会骗人</strong></li>
+                    <li><strong>Gate = 管理层的保护机制</strong> — 确保未来不会有人说"为什么留这个新人？"</li>
+                </ul>
+            </div>
+
+            <!-- Mechanism 5 -->
+            <div class="card phase-card phase-2">
+                <h3>
+                    <div class="card-icon">5</div>
+                    Mentor Lite（轻导师）
+                </h3>
+                
+                <h4>📌 内容</h4>
+                <ul>
+                    <li>每天 0.5–1 小时指导</li>
+                    <li>不做情绪护理</li>
+                    <li>不做业务深度训练</li>
+                    <li>专注纠偏 + 行为提醒</li>
+                    <li>每日记录行为趋势</li>
+                </ul>
+
+                <h4>📌 为什么必须做？</h4>
+                <ul>
+                    <li><strong>新人的 WFH 容易迷失</strong> — 轻导师可以快速纠偏，提升成功率</li>
+                    <li><strong>面对不懂的问题，有人能回答</strong> — 减少新人焦虑与逃避</li>
+                </ul>
+
+                <div class="overview-grid" style="margin: 2rem 0;">
+                    <div style="background: rgba(220, 38, 38, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+                        <h5 style="color: #dc2626; margin-bottom: 0.5rem;">❌ 不做会怎样？</h5>
+                        <p style="margin: 0; color: #4a5568;">新人会走偏、错误越来越大、任务做错影响业务、新人体验变差流失率高</p>
+                    </div>
+                    <div style="background: rgba(168, 85, 247, 0.1); padding: 1.5rem; border-radius: 12px; border-left: 4px solid #a855f7;">
+                        <h5 style="color: #a855f7; margin-bottom: 0.5rem;">✅ 做了的价值？</h5>
+                        <p style="margin: 0; color: #4a5568;">成功率提升、纠错速度快、新人不会无助</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mechanism 6 -->
+            <div class="card phase-card phase-0">
+                <h3>
+                    <div class="card-icon">6</div>
+                    Dashboard（7 指标）
+                </h3>
+                
+                <h4>📌 内容</h4>
+                <p>追踪七个关键维度：</p>
+                <div class="gate-system">
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">完成率</div>
+                    </div>
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">稳定度</div>
+                    </div>
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">响应速度</div>
+                    </div>
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">主动性</div>
+                    </div>
+                </div>
+                <div class="gate-system">
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">错误率</div>
+                    </div>
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">趋势</div>
+                    </div>
+                    <div class="gate" style="min-width: 120px;">
+                        <div class="gate-label" style="color: #1a202c;">情绪波动</div>
+                    </div>
+                </div>
+
+                <h4>📌 为什么必须做？</h4>
+                <ul>
+                    <li><strong>没有数据，公司永远在靠感觉用人</strong></li>
+                    <li><strong>数据能支撑 Gate 决策，避免争议</strong></li>
+                    <li><strong>趋势比结果更重要</strong></li>
+                </ul>
+            </div>
+
+            <!-- Mechanism 7 -->
+            <div class="card phase-card phase-1">
+                <h3>
+                    <div class="card-icon">7</div>
+                    40% 淘汰率
+                </h3>
+                
+                <h4>📌 为什么必须做？</h4>
+                <ul>
+                    <li><strong>赌场行业不能留下"软脚虾"</strong></li>
+                    <li><strong>WFH 更不能容忍懒散型人格</strong></li>
+                    <li><strong>人才密度比人数更重要</strong></li>
+                </ul>
+
+                <div style="background: rgba(168, 85, 247, 0.2); padding: 2rem; border-radius: 15px; margin-top: 2rem; text-align: center;">
+                    <p style="font-size: 1.4rem; font-weight: 700; color: #1a202c; margin: 0;">
+                        🎯 保持高标准，才能建立高质量团队
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Takeaways Section -->
+    <div class="takeaways">
+        <div class="container">
+            <h2 class="section-title">🎯 Key Takeaways / 核心总结</h2>
+            <ul class="takeaways-list">
+                <li>Onboarding V1 = 人才入口系统，不是培训系统，是筛选系统</li>
+                <li>成年人思维是底层逻辑：自我负责、自我驱动、情绪稳定、面对问题</li>
+                <li>12 天连续观察能看到真实性格：Day 1-3 是假象，Day 4-12 是本性</li>
+                <li>七大机制互相配合：行为模型 + 连续观察 + 每日任务 + Gate 节点 + 轻导师 + Dashboard + 淘汰率</li>
+                <li>WFH 模式下，心态问题会 ×10 放大，必须用高标准筛选</li>
+                <li>用错一个人 = 增加全团队的痛苦，人才密度比人数更重要</li>
+                <li>最终目标：过滤错误的人，让正确的人留下，持续提升组织人才质量</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>🎮 &copy; 2025 Nexmax. All rights reserved. | Internal Use Only | Powered by Game-Inspired Design</p>
+        </div>
+    </footer>
+</body>
+</html>
